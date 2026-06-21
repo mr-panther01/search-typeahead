@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleek Search Typeahead System</title>
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+        <div>
+          <h1>AeroSuggest</h1>
+          <p class="tagline">Distributed Search Typeahead & Caching Engine</p>
+        </div>
+      </div>
+      <div class="global-kpis">
+        <div class="kpi-card" id="kpi-hitrate">
+          <span class="kpi-label">Cache Hit Rate</span>
+          <span class="kpi-value">0.0%</span>
+        </div>
+        <div class="kpi-card" id="kpi-latency">
+          <span class="kpi-label">Avg Read Latency</span>
+          <span class="kpi-value">0ms</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="main-grid">
+      
+      <!-- Left Column: Search & Interactive Controls -->
+      <section class="left-panel">
+        
+        <!-- Search Box Panel -->
+        <div class="glass-card search-card">
+          <h2 class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Interactive Search</h2>
+          
+          <div class="search-wrapper">
+            <div class="search-input-container">
+              <i class="fa-solid fa-magnifying-glass input-search-icon"></i>
+              <input 
+                type="text" 
+                id="search-input" 
+                placeholder="Type query (e.g. iphone, java tutorial)..." 
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <div class="search-spinner" id="search-spinner">
+                <i class="fa-solid fa-circle-notch fa-spin"></i>
+              </div>
+              <button id="clear-input-btn" class="clear-input-btn" style="display: none;">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            
+            <!-- Suggestion Dropdown -->
+            <div class="suggestions-dropdown" id="suggestions-dropdown" style="display: none;">
+              <!-- Javascript will populate suggestion items here -->
+            </div>
+          </div>
+
+          <div class="search-settings">
+            <div class="mode-toggle-group">
+              <span class="toggle-label">Ranking Mode:</span>
+              <div class="toggle-buttons">
+                <button id="mode-basic-btn" class="toggle-btn active" title="Sort matching suggestions by all-time popularity.">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Basic (All-Time)
+                </button>
+                <button id="mode-enhanced-btn" class="toggle-btn" title="Sort by a score combining overall popularity and recent activity.">
+                  <i class="fa-solid fa-fire"></i> Enhanced (Recency-Aware)
+                </button>
+              </div>
+            </div>
+            <button id="submit-search-btn" class="btn btn-primary">
+              Search <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+
+          <!-- Dummy Response Window -->
+          <div class="search-response-box" id="search-response-box">
+            <span class="response-placeholder">Submit a search query to view the response...</span>
+          </div>
+        </div>
+
+        <!-- System Debugger Router Visualizer -->
+        <div class="glass-card router-card">
+          <h3 class="card-subtitle"><i class="fa-solid fa-circle-nodes"></i> Consistent Hash Ring Router</h3>
+          <div id="routing-debug-display" class="routing-debug-display">
+            <p class="placeholder-text">Type in the search box to trace query cache routing...</p>
+          </div>
+        </div>
+
+        <!-- Simulation Panel -->
+        <div class="glass-card simulator-card">
+          <h2 class="section-title"><i class="fa-solid fa-gauge-high"></i> Traffic & Load Simulator</h2>
+          <p class="section-desc">Simulate query loads to populate the database, check cache routing, or test trending spikes.</p>
+          
+          <div class="sim-btn-grid">
+            <button id="sim-queries-btn" class="btn btn-secondary">
+              <i class="fa-solid fa-server"></i> Simulate 50 Random Searches
+            </button>
+            <button id="sim-spike-btn" class="btn btn-accent">
+              <i class="fa-solid fa-bolt"></i> Simulate Trend Spike: "PlayStation 6"
+            </button>
+            <button id="clear-cache-btn" class="btn btn-danger">
+              <i class="fa-solid fa-trash-can"></i> Clear All Cache Nodes
+            </button>
+          </div>
+          <div id="sim-status" class="sim-status-log">Ready.</div>
+        </div>
+      </section>
+
+      <!-- Right Column: Database, Cache, and Batch Stats -->
+      <section class="right-panel">
+        
+        <!-- Batch Buffer Dashboard -->
+        <div class="glass-card batch-card">
+          <div class="card-header-actions">
+            <h2 class="section-title"><i class="fa-solid fa-cubes"></i> Batch Write Buffer</h2>
+            <span class="badge" id="batch-saved-badge">Writes Saved: 0</span>
+          </div>
+          <div class="batch-metrics">
+            <div class="metric-mini">
+              <span class="label">Buffered Queries</span>
+              <span class="value" id="batch-buffer-size">0 / 50</span>
+            </div>
+            <div class="metric-mini">
+              <span class="label">Reduction Rate</span>
+              <span class="value text-success" id="batch-reduction-rate">0.0%</span>
+            </div>
+          </div>
+          
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="batch-progress" style="width: 0%"></div>
+          </div>
+
+          <div class="batch-items-container">
+            <h4>Items currently in Buffer:</h4>
+            <div id="batch-buffer-items" class="buffer-items-list">
+              <span class="placeholder-text">Buffer is empty. Searches write here first.</span>
+            </div>
+          </div>
+
+          <div class="batch-controls">
+            <button id="flush-batch-btn" class="btn btn-sm btn-outline">
+              <i class="fa-solid fa-arrow-rotate-right"></i> Flush Now
+            </button>
+            <button id="config-batch-btn" class="btn btn-sm btn-outline" title="Change Buffer Settings">
+              <i class="fa-solid fa-sliders"></i> Configure
+            </button>
+          </div>
+
+          <!-- Configuration Form (Hidden by default) -->
+          <div id="batch-config-form" class="batch-config-form" style="display: none;">
+            <div class="form-row">
+              <label for="cfg-max-size">Max Size:</label>
+              <input type="number" id="cfg-max-size" value="50" min="5" max="1000">
+            </div>
+            <div class="form-row">
+              <label for="cfg-interval">Flush (ms):</label>
+              <input type="number" id="cfg-interval" value="5000" min="500" max="60000">
+            </div>
+            <div class="form-row">
+              <label for="cfg-window">Trend (ms):</label>
+              <input type="number" id="cfg-window" value="300000" min="10000" max="3600000">
+            </div>
+            <div class="form-actions">
+              <button id="cfg-save-btn" class="btn btn-xs btn-primary">Apply</button>
+              <button id="cfg-cancel-btn" class="btn btn-xs btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Distributed Cache Statistics -->
+        <div class="glass-card cache-stats-card">
+          <h2 class="section-title"><i class="fa-solid fa-database"></i> Logical Cache Nodes</h2>
+          <div id="cache-nodes-container" class="cache-nodes-grid">
+            <!-- Populated via Javascript -->
+          </div>
+        </div>
+
+        <!-- Database Activity Monitor -->
+        <div class="glass-card db-card">
+          <h2 class="section-title"><i class="fa-solid fa-hdd"></i> SQLite Database Monitor</h2>
+          <div class="db-stats">
+            <div class="stat-row">
+              <span>Total Catalog Queries:</span>
+              <strong id="db-total-queries">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Active Sliding Window Logs:</span>
+              <strong id="db-total-logs">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Database Reads (Total):</span>
+              <strong id="db-reads">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>Database Writes (Transactions):</span>
+              <strong id="db-writes">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Charts Panel -->
+        <div class="glass-card charts-card">
+          <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Top Search Trends</h2>
+          <div class="trends-tabs">
+            <button id="trend-tab-hist" class="tab-btn active">All-Time Popular</button>
+            <button id="trend-tab-recent" class="tab-btn">Recent Trending</button>
+          </div>
+          <div class="trends-list" id="trends-list-container">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <p>Search Typeahead System &copy; 2026. Made with <i class="fa-solid fa-heart text-danger"></i> for high performance.</p>
+    </footer>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
